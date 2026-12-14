@@ -205,8 +205,10 @@ public class SignActivity extends AppCompatActivity {
         finish();
     }
 
-    public void OpenPractice16(View view) {
-        startActivity(new Intent(this, MainActivity.class));
+    public void OpenUsers(View view) {
+        TabHost tabHost = findViewById(R.id.tabHost);
+        tabHost.setCurrentTab(0);
+        showMessage(R.string.sign_in_for_users);
     }
 
     private void setBusy(boolean value) {

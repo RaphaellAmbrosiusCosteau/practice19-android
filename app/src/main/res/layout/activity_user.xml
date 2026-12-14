@@ -24,6 +24,7 @@
             android:maxLines="1"
             android:inputType="text"
             android:hint="@string/nameHint"
+            android:maxLength="80"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
         <EditText
@@ -44,12 +45,14 @@
                 android:layout_margin="15dp"
                 android:inputType="textMultiLine"
                 android:hint="@string/stateHint"
+                android:maxLength="250"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
         </FrameLayout>
     </LinearLayout>
     <Button
         android:background="@drawable/back_round_smoke_top"
+        android:id="@+id/saveProfileButton"
         android:text="@string/save"
         android:onClick="Save"
         android:layout_gravity="bottom"

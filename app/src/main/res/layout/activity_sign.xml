@@ -145,7 +145,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
         <Button
-            android:onClick="OpenPractice16"
+            android:onClick="OpenUsers"
             android:text="@string/open_practice_16"
             android:layout_gravity="center"
             android:layout_width="wrap_content"

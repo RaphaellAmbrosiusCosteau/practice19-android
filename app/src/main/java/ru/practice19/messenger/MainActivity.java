@@ -1,9 +1,5 @@
 package ru.practice19.messenger;
 
-import static ru.practice19.messenger.UserStaticInfo.POSITION;
-import static ru.practice19.messenger.UserStaticInfo.users;
-
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,109 +9,156 @@ import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+
 import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends AppCompatActivity {
-    ListView listView;
-    Context context;
-    LayoutInflater layoutInflater;
-    UserListAdapter userListAdapter;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.ValueEventListener;
 
-    //Панель профиля пользователя
-    FrameLayout UserPanel;
-    TextView NameTextView, StateTextView, AgeTextView;
-    int positionActiveUser = -1;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class MainActivity extends AppCompatActivity {
+    private static final String SELECTED_UID = "selectedUid";
+
+    private final Map<String, Profile> profiles = new LinkedHashMap<>();
+    private final List<String> orderedUids = new ArrayList<>();
+    private String currentUid, selectedUid;
+    private FrameLayout userPanel;
+    private TextView nameView, stateView, ageView, emptyView;
+    private View editButton;
+    private UserListAdapter adapter;
+    private DatabaseReference profileList;
+    private final ValueEventListener profileListener = new ValueEventListener() {
+        @Override
+        public void onDataChange(DataSnapshot snapshot) {
+            profiles.clear();
+            for (DataSnapshot entry : snapshot.getChildren()) {
+                Profile profile = entry.getValue(Profile.class);
+                if (profile != null && profile.name != null && entry.getKey() != null) {
+                    profiles.put(entry.getKey(), profile);
+                }
+            }
+
+            orderedUids.clear();
+            orderedUids.addAll(profiles.keySet());
+            orderedUids.sort(Comparator.comparing(uid -> profiles.get(uid).name,
+                    String.CASE_INSENSITIVE_ORDER));
+            emptyView.setText(R.string.no_users);
+            adapter.notifyDataSetChanged();
+            updatePanel();
+        }
+
+        @Override
+        public void onCancelled(DatabaseError error) {
+            profiles.clear();
+            orderedUids.clear();
+            emptyView.setText(R.string.connection_error);
+            adapter.notifyDataSetChanged();
+            updatePanel();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        new UserStaticInfo();
-        Init();
-        if (savedInstanceState != null) {
-            positionActiveUser = savedInstanceState.getInt(POSITION, -1);
-            if (positionActiveUser >= 0) {
-                InitPanel(users.get(positionActiveUser));
-                UserVisibility(true);
-            }
+        MessengerApp.initialize(this);
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            finish();
+            return;
         }
-    }
 
-    private void Init() {
-        UserPanel = findViewById(R.id.userPanel);
-        NameTextView = UserPanel.findViewById(R.id.NameTextView);
-        StateTextView = UserPanel.findViewById(R.id.StateTextView);
-        AgeTextView = UserPanel.findViewById(R.id.AgeTextView);
-        listView = findViewById(R.id.listView);
-        context = this;
-        layoutInflater = LayoutInflater.from(context);
-        userListAdapter = new UserListAdapter();
-        listView.setAdapter(userListAdapter);
+        currentUid = currentUser.getUid();
+        profileList = new ChatData().profiles();
+        if (savedInstanceState != null) {
+            selectedUid = savedInstanceState.getString(SELECTED_UID);
+        }
+
+        setContentView(R.layout.activity_main);
+        userPanel = findViewById(R.id.userPanel);
+        nameView = userPanel.findViewById(R.id.NameTextView);
+        stateView = userPanel.findViewById(R.id.StateTextView);
+        ageView = userPanel.findViewById(R.id.AgeTextView);
+        editButton = userPanel.findViewById(R.id.editProfileButton);
+        emptyView = findViewById(R.id.userListEmpty);
+        ListView listView = findViewById(R.id.listView);
+        adapter = new UserListAdapter();
+        listView.setAdapter(adapter);
+        listView.setEmptyView(emptyView);
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            selectedUid = orderedUids.get(position);
+            updatePanel();
+        });
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        if (positionActiveUser >= 0) {
-            UpdateListAndUserPanel(users.get(positionActiveUser));
+    protected void onStart() {
+        super.onStart();
+        if (profileList != null) {
+            profileList.addValueEventListener(profileListener);
         }
+    }
+
+    @Override
+    protected void onStop() {
+        if (profileList != null) {
+            profileList.removeEventListener(profileListener);
+        }
+        super.onStop();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        outState.putInt(POSITION, positionActiveUser);
+        outState.putString(SELECTED_UID, selectedUid);
         super.onSaveInstanceState(outState);
     }
 
     public void BackToList(View view) {
-        UserVisibility(false);
-        positionActiveUser = -1;
+        selectedUid = null;
+        updatePanel();
     }
 
-    private void UserVisibility(boolean visible) {
-        if (visible)
-            UserPanel.setVisibility(View.VISIBLE);
-        else
-            UserPanel.setVisibility(View.GONE);
-    }
+    private void updatePanel() {
+        Profile profile = profiles.get(selectedUid);
+        if (profile == null) {
+            userPanel.setVisibility(View.GONE);
+            return;
+        }
 
-    private void InitPanel(User item) {
-        NameTextView.setText(item.getName());
-        StateTextView.setText(item.getState());
-        AgeTextView.setText(String.valueOf(item.getAge()));
-    }
-
-    public void GoToUserProfile(int position) {
-        //намерение открытия UserActivity
-        Intent intent = new Intent(context, UserActivity.class);
-        //передаём в активити позицию элемента списка
-        intent.putExtra(POSITION, position);
-        startActivity(intent);
+        nameView.setText(profile.name);
+        stateView.setText(profile.state);
+        ageView.setText(String.valueOf(profile.age));
+        editButton.setVisibility(currentUid.equals(selectedUid) ? View.VISIBLE : View.GONE);
+        userPanel.setVisibility(View.VISIBLE);
     }
 
     public void EditUser(View view) {
-        GoToUserProfile(positionActiveUser);
-    }
-
-    public void UpdateListAndUserPanel(User user) {
-        userListAdapter.notifyDataSetChanged();
-        InitPanel(user);
+        if (currentUid.equals(selectedUid)) {
+            startActivity(new Intent(this, UserActivity.class));
+        }
     }
 
     private class UserListAdapter extends BaseAdapter {
-        /** Возвращает длину списка пользователей */
+        private final LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
+
         @Override
         public int getCount() {
-            return users.size();
+            return orderedUids.size();
         }
 
-        /** Возвращает объект из списка пользователей */
         @Override
-        public User getItem(int position) {
-            return users.get(position);
+        public Profile getItem(int position) {
+            return profiles.get(orderedUids.get(position));
         }
 
-        /** Возвращает позицию объекта в списке пользователей */
         @Override
         public long getItemId(int position) {
             return position;
@@ -123,41 +166,27 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public View getView(int position, View currentView, ViewGroup parent) {
-            //пользователь из списка
-            User currentUser = getItem(position);
-            //"наполняем" view разметкой "item_user"
-            currentView = layoutInflater.inflate(R.layout.item_user, parent, false);
-            //получем NameTextView из currentView(который содержит R.layout.item_user)
-            TextView nameView = currentView.findViewById(R.id.NameTextView);
-            //получем StateTextView из currentView(который содержит R.layout.item_user)
-            TextView stateView = currentView.findViewById(R.id.StateTextView);
-            //устанавливаем нужный текст
-            nameView.setText(currentUser.getName());
-            stateView.setText(currentUser.getState());
+            Profile profile = getItem(position);
+            if (currentView == null) {
+                currentView = inflater.inflate(R.layout.item_user, parent, false);
+            }
+            TextView name = currentView.findViewById(R.id.NameTextView);
+            TextView state = currentView.findViewById(R.id.StateTextView);
+            name.setText(profile.name);
+            state.setText(profile.state);
 
-            //получем StateRound из currentView(который содержит R.layout.item_user)
             FrameLayout StateRound = currentView.findViewById(R.id.StateRound);
-            //установка отображения статуса сигнала
-            switch (currentUser.getStateSignal())
-            {
-                case 0:
-                    StateRound.setBackgroundResource(R.drawable.back_offline);
-                    break;
+            switch (profile.stateSignal) {
                 case 1:
                     StateRound.setBackgroundResource(R.drawable.back_online);
                     break;
                 case 2:
                     StateRound.setBackgroundResource(R.drawable.back_departed);
                     break;
+                default:
+                    StateRound.setBackgroundResource(R.drawable.back_offline);
+                    break;
             }
-
-            currentView.setOnClickListener((view) -> {
-                positionActiveUser = position;
-                InitPanel(getItem(position));
-                UserVisibility(true);
-            });
-
-            //возвращаем отображаемый элемент списка
             return currentView;
         }
     }

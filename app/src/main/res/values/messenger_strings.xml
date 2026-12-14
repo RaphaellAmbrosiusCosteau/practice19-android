@@ -18,4 +18,8 @@
     <string name="choose_dialog">Куда переслать</string>
     <string name="forward_target">%1$s (%2$s)</string>
     <string name="no_forward_targets">Сначала отправьте сообщение в другой диалог</string>
+    <string name="no_users">Пока нет зарегистрированных пользователей</string>
+    <string name="sign_in_for_users">Войдите, чтобы просмотреть список пользователей</string>
+    <string name="enter_profile_name">Введите имя</string>
+    <string name="profile_save_error">Не удалось сохранить профиль</string>
 </resources>
