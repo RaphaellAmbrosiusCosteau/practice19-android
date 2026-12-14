@@ -12,7 +12,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.FirebaseDatabase;
 
 public class LoadedUserDataActivity extends AppCompatActivity {
     MediaPlayer mPlayer;
@@ -82,7 +81,7 @@ public class LoadedUserDataActivity extends AppCompatActivity {
 
         long started = SystemClock.uptimeMillis();
         handler.postDelayed(() -> showLoadError(R.string.connection_error), 12000);
-        FirebaseDatabase.getInstance().getReference(UserStaticInfo.USERS_PROFILE_INFO)
+        MessengerApp.database().getReference(UserStaticInfo.USERS_PROFILE_INFO)
                 .child(user.getUid()).get().addOnCompleteListener(task -> {
                     if (complete || isFinishing() || isDestroyed()) {
                         return;

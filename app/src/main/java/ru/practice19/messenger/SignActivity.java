@@ -27,7 +27,6 @@ import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -180,7 +179,7 @@ public class SignActivity extends AppCompatActivity {
         Map<String, Object> changes = new HashMap<>();
         changes.put(USERS_SIGN_IN_INFO + "/" + id, info);
         changes.put(USERS_PROFILE_INFO + "/" + id, profile);
-        FirebaseDatabase.getInstance().getReference().updateChildren(changes)
+        MessengerApp.database().getReference().updateChildren(changes)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         setBusy(false);

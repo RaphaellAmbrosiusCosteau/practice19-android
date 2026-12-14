@@ -8,14 +8,14 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.FirebaseDatabase;
 
 final class MessengerApp {
-    private static boolean initialized;
+    private static FirebaseDatabase database;
     private static final String DEMO_PROJECT = "demo-practice19";
     private static final String EMULATOR_HOST = "10.0.2.2";
 
     private MessengerApp() {}
 
     static synchronized void initialize(Context context) {
-        if (initialized) {
+        if (database != null) {
             return;
         }
 
@@ -29,10 +29,14 @@ final class MessengerApp {
             FirebaseApp.initializeApp(context, options);
         }
 
+        database = FirebaseDatabase.getInstance();
         if (DEMO_PROJECT.equals(FirebaseApp.getInstance().getOptions().getProjectId())) {
             FirebaseAuth.getInstance().useEmulator(EMULATOR_HOST, 9099);
-            FirebaseDatabase.getInstance().useEmulator(EMULATOR_HOST, 9000);
+            database.useEmulator(EMULATOR_HOST, 9000);
         }
-        initialized = true;
+    }
+
+    static FirebaseDatabase database() {
+        return database;
     }
 }

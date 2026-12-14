@@ -2,7 +2,6 @@ package ru.practice19.messenger;
 
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ServerValue;
 
 import java.util.HashMap;
@@ -15,7 +14,7 @@ final class ChatData {
     static final String COMPANION_ID = "companionId";
     static final String DIALOG_ID = "dialogId";
 
-    private final DatabaseReference root = FirebaseDatabase.getInstance().getReference();
+    private final DatabaseReference root = MessengerApp.database().getReference();
 
     static String dialogId(String uid, String companionId) {
         return firstId(uid, companionId) + "~" + secondId(uid, companionId);
