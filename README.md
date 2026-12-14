@@ -19,7 +19,13 @@ Android-приложение на Java. Работы 16.1–16.6 и 17.1–17.6.
 
 ### Подключение облачного Firebase
 
-В проекте Firebase зарегистрировать Android-приложение `ru.practice19.messenger`, включить вход по электронной почте и паролю, создать Realtime Database и опубликовать правила из `database.rules.json`. После создания базы скачать `google-services.json` в папку `app` и пересобрать приложение. С указанным файлом приложение подключится к облачному проекту. Конфигурация Firebase хранится локально.
+В проекте Firebase зарегистрировать Android-приложение `ru.practice19.messenger` и создать Realtime Database в закрытом режиме. Включить способ входа **Электронная почта и пароль** и опубликовать правила из `database.rules.json`. Для этого можно выполнить команду, подставив идентификатор своего проекта Firebase.
+
+```sh
+npx firebase-tools deploy --only auth,database --project PROJECT_ID
+```
+
+После создания базы скачать новый `google-services.json` из настроек проекта Firebase в папку `app` и выполнить синхронизацию Gradle. Когда в файле есть адрес базы (`project_info.firebase_url`), плагин Google Services подключает облачный Firebase. Для проекта без конфигурации или с файлом, загруженным до создания базы, используется Firebase Emulator Suite. Файл конфигурации хранится локально.
 
 В поле «Логин» можно вводить электронную почту или короткий логин из латинских букв и цифр. Короткий логин используется в Firebase Authentication как адрес в домене `practice19.example`. SharedPreferences хранит последний логин. Состояние входа сохраняет Firebase Authentication.
 
