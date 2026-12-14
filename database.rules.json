@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "UsersProfileInfo": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'state', 'age', 'login', 'stateSignal'])",
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+        "state": { ".validate": "newData.isString() && newData.val().length <= 250" },
+        "age": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150" },
+        "login": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "stateSignal": { ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2" },
+        "$other": { ".validate": false }
+      }
+    },
+    "UsersSignInInfo": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['profileId', 'login'])",
+        "profileId": { ".validate": "newData.val() === $uid" },
+        "login": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

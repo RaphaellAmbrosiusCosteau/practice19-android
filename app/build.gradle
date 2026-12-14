@@ -1,17 +1,40 @@
+import groovy.json.JsonSlurper
+
 plugins {
     id 'com.android.application'
 }
 
+def packageName = 'ru.practice19.messenger'
+def servicesFile = file('google-services.json')
+
 android {
-    namespace 'ru.practice19.messenger'
+    namespace packageName
     compileSdk 37
 
     defaultConfig {
-        applicationId 'ru.practice19.messenger'
+        applicationId packageName
         minSdk 23
         targetSdk 34
         versionCode 1
         versionName '1.0'
+
+        if (servicesFile.exists()) {
+            def services = new JsonSlurper().parse(servicesFile)
+            def client = services.client.find {
+                it.client_info.android_client_info.package_name == packageName
+            }
+            if (client == null || !services.project_info.firebase_url) {
+                throw new GradleException('В google-services.json нужно приложение ru.practice19.messenger и адрес Realtime Database.')
+            }
+            resValue 'string', 'google_app_id', client.client_info.mobilesdk_app_id
+            resValue 'string', 'google_api_key', client.api_key[0].current_key
+            resValue 'string', 'project_id', services.project_info.project_id
+            resValue 'string', 'firebase_database_url', services.project_info.firebase_url
+        }
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     compileOptions {
@@ -23,4 +46,7 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    implementation platform('com.google.firebase:firebase-bom:34.6.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-database'
 }

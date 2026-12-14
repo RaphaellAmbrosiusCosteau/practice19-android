@@ -6,4 +6,21 @@
     <string name="ageHint">Возраст</string>
     <string name="back">Назад</string>
     <string name="edit_profile">Редактировать профиль</string>
+    <string name="signIn">Вход</string>
+    <string name="loginHint">Логин</string>
+    <string name="passwordHint">Пароль</string>
+    <string name="goSignIn">Войти</string>
+    <string name="goSignUp">Зарегистрироваться</string>
+    <string name="NullParametersMessage">Не все поля заполненны!</string>
+    <string name="CantSignInMessage">Неверный логин или пароль</string>
+    <string name="open_practice_16">Список пользователей · ПЗ 16</string>
+    <string name="login_format">Введите логин из латинских букв и цифр или адрес почты</string>
+    <string name="password_length">Пароль должен содержать минимум 6 символов</string>
+    <string name="age_range">Введите возраст от 0 до 150</string>
+    <string name="login_taken">Этот логин уже занят</string>
+    <string name="connection_error">Нет связи с Firebase. Проверьте подключение.</string>
+    <string name="registration_error">Не удалось зарегистрировать пользователя</string>
+    <string name="profile_missing">Профиль пользователя не найден</string>
+    <string name="loading_profile">Загрузка профиля…</string>
+    <string name="sign_out">Выйти</string>
 </resources>

@@ -1,4 +1,5 @@
 <resources>
     <color name="colorSmoke">#EEEEEE</color>
     <color name="colorWhiteSmoke">#BDBDBD</color>
+    <color name="colorBlackSmoke">#182724</color>
 </resources>
