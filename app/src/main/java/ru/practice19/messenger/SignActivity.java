@@ -13,6 +13,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.Patterns;
 import android.view.View;
 import android.view.animation.Animation;
@@ -25,6 +26,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -110,9 +113,16 @@ public class SignActivity extends AppCompatActivity {
                         if (task.isSuccessful() && task.getResult().getUser() != null) {
                             goNext(task.getResult().getUser().getUid(), login);
                         } else if (task.getException() instanceof FirebaseNetworkException) {
-                            showMessage(R.string.connection_error);
-                        } else {
+                            showMessage(R.string.auth_connection_error);
+                        } else if (task.getException() instanceof FirebaseAuthInvalidCredentialsException
+                                || task.getException() instanceof FirebaseAuthInvalidUserException) {
                             CantSignIn();
+                        } else {
+                            Exception error = task.getException();
+                            if (error != null) {
+                                Log.w("SignActivity", "Sign-in failed: " + error.getClass().getSimpleName());
+                            }
+                            showMessage(R.string.auth_sign_in_error);
                         }
                     });
         }

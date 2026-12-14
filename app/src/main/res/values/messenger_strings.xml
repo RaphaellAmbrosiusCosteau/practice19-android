@@ -22,4 +22,10 @@
     <string name="sign_in_for_users">Войдите, чтобы просмотреть список пользователей</string>
     <string name="enter_profile_name">Введите имя</string>
     <string name="profile_save_error">Не удалось сохранить профиль</string>
+    <string name="profile_load_wait">Загрузка профиля заняла больше времени. Ожидаем подключения к базе.</string>
+    <string name="profile_load_connection_error">Не удалось загрузить профиль. Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="profile_access_error">Firebase отклонил доступ к профилю. Войдите заново.</string>
+    <string name="retry_profile_load">Повторить</string>
+    <string name="auth_connection_error">Не удалось связаться с Firebase для входа. Проверьте подключение к интернету.</string>
+    <string name="auth_sign_in_error">Не удалось войти. Повторите попытку.</string>
 </resources>
