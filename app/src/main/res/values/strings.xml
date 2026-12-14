@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Практика 19</string>
+    <string name="save">Сохранить</string>
+    <string name="nameHint">Имя</string>
+    <string name="stateHint">Статус</string>
+    <string name="ageHint">Возраст</string>
+    <string name="back">Назад</string>
+    <string name="edit_profile">Редактировать профиль</string>
+</resources>
