@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Практика 19</string>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#245B50</item>
+        <item name="colorAccent">#245B50</item>
+        <item name="android:statusBarColor">#17443B</item>
+        <item name="android:navigationBarColor">#17443B</item>
+    </style>
+</resources>
