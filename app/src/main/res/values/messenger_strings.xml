@@ -1,0 +1,21 @@
+<resources>
+    <string name="messenger">Мессенджер</string>
+    <string name="menu">Меню</string>
+    <string name="my_chats">Мои чаты</string>
+    <string name="contacts">Пользователи</string>
+    <string name="loading_list">Загрузка…</string>
+    <string name="no_contacts">Других пользователей пока нет</string>
+    <string name="no_chats">Откройте список пользователей и отправьте первое сообщение</string>
+    <string name="user_unknown">Пользователь</string>
+    <string name="chat_open_error">Не удалось открыть диалог</string>
+    <string name="no_messages">Здесь появятся сообщения</string>
+    <string name="message_hint">Сообщение</string>
+    <string name="send">Отправить</string>
+    <string name="send_error">Не удалось отправить сообщение</string>
+    <string name="forward">Переслать</string>
+    <string name="forwarded">Переслано</string>
+    <string name="forwarded_success">Сообщение переслано</string>
+    <string name="choose_dialog">Куда переслать</string>
+    <string name="forward_target">%1$s (%2$s)</string>
+    <string name="no_forward_targets">Сначала отправьте сообщение в другой диалог</string>
+</resources>

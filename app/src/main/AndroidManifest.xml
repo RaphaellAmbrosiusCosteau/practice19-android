@@ -12,6 +12,7 @@
         <activity android:name=".MainActivity"/>
         <activity android:name=".LoadedUserDataActivity" android:screenOrientation="portrait"/>
         <activity android:name=".MessengerActivity"/>
+        <activity android:name=".ChatActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".SignActivity" android:screenOrientation="portrait" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

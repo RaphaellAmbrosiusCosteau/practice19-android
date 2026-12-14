@@ -5,12 +5,24 @@
       "$uid": {
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
         ".validate": "newData.hasChildren(['name', 'state', 'age', 'login', 'stateSignal'])",
-        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
-        "state": { ".validate": "newData.isString() && newData.val().length <= 250" },
-        "age": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150" },
-        "login": { ".validate": "newData.isString() && newData.val().length <= 100" },
-        "stateSignal": { ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2" },
-        "$other": { ".validate": false }
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "state": {
+          ".validate": "newData.isString() && newData.val().length <= 250"
+        },
+        "age": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150"
+        },
+        "login": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "stateSignal": {
+          ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "UsersSignInInfo": {
@@ -18,9 +30,79 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
         ".validate": "newData.hasChildren(['profileId', 'login'])",
-        "profileId": { ".validate": "newData.val() === $uid" },
-        "login": { ".validate": "newData.isString() && newData.val().length <= 100" },
-        "$other": { ".validate": false }
+        "profileId": {
+          ".validate": "newData.val() === $uid"
+        },
+        "login": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "Dialogs": {
+      "$dialogId": {
+        ".read": "auth != null && (data.child('firstId').val() === auth.uid || data.child('secondId').val() === auth.uid)",
+        ".write": "auth != null && newData.exists() && (newData.child('firstId').val() === auth.uid || newData.child('secondId').val() === auth.uid) && (!data.exists() || (newData.child('firstId').val() === data.child('firstId').val() && newData.child('secondId').val() === data.child('secondId').val()))",
+        ".validate": "newData.hasChildren(['firstId', 'secondId']) && $dialogId === newData.child('firstId').val() + '~' + newData.child('secondId').val() && newData.child('firstId').val() !== newData.child('secondId').val()",
+        "firstId": {
+          ".validate": "newData.isString() && root.child('UsersProfileInfo').child(newData.val()).exists()"
+        },
+        "secondId": {
+          ".validate": "newData.isString() && root.child('UsersProfileInfo').child(newData.val()).exists()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "Messages": {
+      "$dialogId": {
+        ".read": "auth != null && (root.child('Dialogs').child($dialogId).child('firstId').val() === auth.uid || root.child('Dialogs').child($dialogId).child('secondId').val() === auth.uid)",
+        "$messageId": {
+          ".write": "auth != null && !data.exists() && newData.exists() && (root.child('Dialogs').child($dialogId).child('firstId').val() === auth.uid || root.child('Dialogs').child($dialogId).child('secondId').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['id', 'senderId', 'text', 'timestamp', 'forwarded'])",
+          "id": {
+            ".validate": "newData.val() === $messageId"
+          },
+          "senderId": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now"
+          },
+          "forwarded": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "Chats": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$dialogId": {
+          ".write": "auth != null && newData.exists() && (root.child('Dialogs').child($dialogId).child('firstId').val() === auth.uid || root.child('Dialogs').child($dialogId).child('secondId').val() === auth.uid) && (root.child('Dialogs').child($dialogId).child('firstId').val() === $uid || root.child('Dialogs').child($dialogId).child('secondId').val() === $uid)",
+          ".validate": "newData.hasChildren(['companionId', 'lastMessage', 'lastTime'])",
+          "companionId": {
+            ".validate": "newData.isString() && newData.val() !== $uid && (root.child('Dialogs').child($dialogId).child('firstId').val() === newData.val() || root.child('Dialogs').child($dialogId).child('secondId').val() === newData.val())"
+          },
+          "lastMessage": {
+            ".validate": "newData.isString() && newData.val().length <= 2011"
+          },
+          "lastTime": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }
